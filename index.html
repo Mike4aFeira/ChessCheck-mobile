@@ -886,6 +886,9 @@
       transform: translateX(-50%) translateY(0);
     }
   </style>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#265c33">
+  <link rel="apple-touch-icon" href="./icon-maskable-512.png">
 </head>
 <body>
   <div class="app-shell">
@@ -2039,5 +2042,12 @@
       });
     });
   </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
