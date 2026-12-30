@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="light" data-text="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2E6F40">
+  <meta name="description" content="Revê os teus jogos do Chess.com sem o ecrã saltar e abre-os diretamente na revisão com IA Stockfish do ChessRank.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>ChessRank Fácil</title>
+  <style>
+    /* =====================================================================
+       VARIÁVEIS DE TEMA E ACESSIBILIDADE
+       ===================================================================== */
+    :root {
+      --bg: #F3F5F2;
+      --surface: #FFFFFF;
+      --surface-alt: #EAEFEA;
+      --text: #18201A;
+      --text-muted: #4C5A50;
+      --border: #CCD5CE;
+      --border-strong: #92A196;
+
+      --primary: #2E6F40;
+      --primary-hover: #235732;
+      --primary-text: #FFFFFF;
+      --primary-soft: #E1EFE5;
+
+      --win-bg: #E0F2E5;
+      --win-text: #155228;
+      --win-border: #82C294;
+
+      --loss-bg: #FBE5E5;
+      --loss-text: #8B1C1C;
+      --loss-border: #DF9B9B;
+
+      --draw-bg: #EEEBE3;
+      --draw-text: #4F4434;
+      --draw-border: #C6BBA4;
+
+      --board-light: #EEF0E5;
+      --board-dark: #749669;
+      --board-last-light: #F6E68B;
+      --board-last-dark: #C2CA58;
+      --board-check: #E05252;
+      --board-coord-light: #4D6644;
+      --board-coord-dark: #F3F5EC;
+
+      --focus-ring: #D97706;
+      --toast-bg: #18201A;
+      --toast-text: #FFFFFF;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --border-w: 1.5px;
+      --shadow: 0 2px 10px rgba(18, 28, 20, 0.06);
+
+      --scale: 1;
+      --btn-min-h: 44px;
+      --ctrl-min-h: 46px;
+      --header-h: 52px;
+      --transition: 160ms ease;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #101512;
+      --surface: #19211C;
+      --surface-alt: #232F28;
+      --text: #EDF2EE;
+      --text-muted: #A6B6AB;
+      --border: #2E3D34;
+      --border-strong: #4A6052;
+
+      --primary: #4DA666;
+      --primary-hover: #5EBA77;
+      --primary-text: #0A140D;
+      --primary-soft: #1C3223;
+
+      --win-bg: #193121;
+      --win-text: #8AE0A1;
+      --win-border: #2F643E;
+
+      --loss-bg: #391C1C;
+      --loss-text: #F79A9A;
+      --loss-border: #723333;
+
+      --draw-bg: #2C2922;
+      --draw-text: #E1D6BE;
+      --draw-border: #5E5646;
+
+      --board-light: #CFD6C5;
+      --board-dark: #557350;
+      --board-last-light: #E2D16B;
+      --board-last-dark: #9EA845;
+      --board-check: #D64545;
+      --board-coord-light: #3E5438;
+      --board-coord-dark: #E8ECE4;
+
+      --focus-ring: #FFD400;
+      --toast-bg: #EDF2EE;
+      --toast-text: #101512;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #000000;
+      --surface-alt: #141414;
+      --text: #FFFFFF;
+      --text-muted: #F0F0F0;
+      --border: #FFFFFF;
+      --border-strong: #FFD400;
+
+      --primary: #FFD400;
+      --primary-hover: #FFE047;
+      --primary-text: #000000;
+      --primary-soft: #262000;
+
+      --win-bg: #000000;
+      --win-text: #7CFF8C;
+      --win-border: #7CFF8C;
+
+      --loss-bg: #000000;
+      --loss-text: #FF7A7A;
+      --loss-border: #FF7A7A;
+
+      --draw-bg: #000000;
+      --draw-text: #FFD400;
+      --draw-border: #FFD400;
+
+      --board-light: #FFFFFF;
+      --board-dark: #4A4A4A;
+      --board-last-light: #FFD400;
+      --board-last-dark: #C9A600;
+      --board-check: #FF4040;
+      --board-coord-light: #000000;
+      --board-coord-dark: #FFFFFF;
+
+      --focus-ring: #FFD400;
+      --toast-bg: #FFD400;
+      --toast-text: #000000;
+      --border-w: 2.5px;
+      --shadow: none;
+    }
+
+    html[data-text="normal"] { --scale: 1; }
+    html[data-text="large"] { --scale: 1.1; }
+    html[data-text="xlarge"] { --scale: 1.2; }
+
+    html[data-big-buttons="true"] {
+      --btn-min-h: 54px;
+      --ctrl-min-h: 56px;
+    }
+
+    html[data-reduce-motion="true"] * {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* =====================================================================
+       BASE E ANTI-SCROLL-ANCHORING
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: calc(15px * var(--scale));
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+      overflow-anchor: none;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow-anchor: none;
+    }
+
+    @media (min-width: 580px) {
+      body {
+        background: var(--surface-alt);
+      }
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       CABEÇALHO COMPACTO + NAVEGAÇÃO SUPERIOR (3 SEPARADORES)
+       ===================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: var(--border-w) solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      min-height: var(--header-h);
+      overflow-anchor: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: none;
+    }
+
+    @media (min-width: 430px) {
+      .brand-name {
+        display: inline;
+      }
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: var(--border-w) solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .lang-btn {
+      min-height: 38px;
+      min-width: 48px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .lang-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    /* =====================================================================
+       ÁREA PRINCIPAL E CARTÕES
+       ===================================================================== */
+    main {
+      flex: 1;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-anchor: none;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      overflow-anchor: none;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      overflow-anchor: none;
+    }
+
+    .card-title {
+      margin: 0 0 8px 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* =====================================================================
+       FORMULÁRIOS E BOTÕES
+       ===================================================================== */
+    label.field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: var(--btn-min-h);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .btn {
+      min-height: var(--btn-min-h);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: background var(--transition), transform 80ms ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .btn-block { width: 100%; }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row > .grow {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: var(--border-w) solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-win { background: var(--win-bg); color: var(--win-text); border-color: var(--win-border); }
+    .badge-loss { background: var(--loss-bg); color: var(--loss-text); border-color: var(--loss-border); }
+    .badge-draw { background: var(--draw-bg); color: var(--draw-text); border-color: var(--draw-border); }
+    .badge-demo { background: var(--primary-soft); color: var(--text); border-color: var(--primary); }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--loss-border);
+      background: var(--loss-bg);
+      color: var(--loss-text);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    /* =====================================================================
+       LISTA DE JOGOS
+       ===================================================================== */
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-opp {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin: 0;
+    }
+
+    .game-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text);
+      vertical-align: -1px;
+      margin-right: 3px;
+    }
+    .color-dot.white { background: #FFFFFF; }
+    .color-dot.black { background: #1A1A1A; }
+
+    .game-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       ECRÃ DE REVISÃO (CABE INTEIRO NO ECRÃ SEM SCROLL)
+       ===================================================================== */
+    #view-review {
+      gap: 8px;
+      overflow-anchor: none;
+    }
+
+    .board-stage {
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-anchor: none;
+    }
+
+    .player-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 30px;
+    }
+
+    .player-strip .name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Tabuleiro dimensionado para caber sempre com os botões visíveis */
+    .board-box {
+      width: min(100%, 460px, calc(100dvh - 260px));
+      min-width: 240px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      background: var(--board-dark);
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sq.light { background: var(--board-light); }
+    .sq.dark { background: var(--board-dark); }
+    .sq.light.last { background: var(--board-last-light); }
+    .sq.dark.last { background: var(--board-last-dark); }
+    .sq.in-check { background: var(--board-check) !important; }
+
+    .sq svg.piece {
+      width: 88%;
+      height: 88%;
+      pointer-events: none;
+    }
+
+    .coord {
+      position: absolute;
+      font-size: 0.58rem;
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .coord-rank { top: 2px; left: 2px; }
+    .coord-file { bottom: 2px; right: 2px; }
+    .sq.light .coord { color: var(--board-coord-light); }
+    .sq.dark .coord { color: var(--board-coord-dark); }
+
+    /* Botões de navegação compactos e ergonómicos */
+    .board-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .board-nav .btn {
+      min-height: var(--ctrl-min-h);
+      padding: 4px 2px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-direction: column;
+      gap: 1px;
+      touch-action: manipulation;
+    }
+
+    /* Faixa de jogadas com scroll INTERNO apenas (nunca mexe na janela) */
+    .moves-box {
+      max-height: 112px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 4px;
+      overflow-anchor: none;
+      position: relative;
+    }
+
+    .move-num {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 4px 2px 4px 4px;
+      align-self: center;
+    }
+
+    .move-chip {
+      min-height: 30px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .move-chip.current {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    /* Painel de comentário com altura fixa para nunca provocar saltos */
+    .comment-panel {
+      min-height: 54px;
+      max-height: 82px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+      color: var(--text);
+      overflow-anchor: none;
+    }
+
+    /* =====================================================================
+       PAINEL CHESSRANK AI REVIEW (STOCKFISH)
+       ===================================================================== */
+    .cr-panel {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .cr-steps {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cr-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .cr-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    details.collapsible summary {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+    details.collapsible summary::-webkit-details-marker { display: none; }
+
+    /* =====================================================================
+       DEFINIÇÕES
+       ===================================================================== */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-alt);
+      border: var(--border-w) solid var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--text);
+      border-radius: 50%;
+      transition: transform var(--transition);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translate(22px, -50%);
+      background: var(--primary-text);
+    }
+
+    /* =====================================================================
+       TOAST
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      width: calc(100% - 24px);
+      max-width: 480px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition), transform var(--transition);
+      z-index: 80;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior compacta -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 19 3h-2.5l-1 2h-1.6l-1.9-3-1.9 3H8.5l-1-2H5c0 2.02.67 3.89 1.84 5.26L4 19h16l-2.84-10.74z"/>
+          </svg>
+        </div>
+        <span class="brand-name">ChessRank</span>
+      </div>
+
+      <nav class="top-nav" aria-label="Navegação principal">
+        <button id="tab-games" class="tab-btn active" type="button" data-view="games">Jogos</button>
+        <button id="tab-review" class="tab-btn" type="button" data-view="review">Rever</button>
+        <button id="tab-settings" class="tab-btn" type="button" data-view="settings">Definições</button>
+      </nav>
+
+      <button id="btnLang" class="lang-btn" type="button" aria-label="Alternar idioma">PT</button>
+    </header>
+
+    <main>
+      <!-- ===============================================================
+           ECRÃ 1: JOGOS
+           =============================================================== -->
+      <section id="view-games" class="view active">
+        <div class="card">
+          <label class="field-label" for="usernameInput" data-i18n="usernameLabel">Utilizador do Chess.com</label>
+          <div class="row">
+            <div class="grow">
+              <input id="usernameInput" type="text" placeholder="ex: nome_de_utilizador" autocomplete="username" autocapitalize="none" spellcheck="false">
+            </div>
+            <button id="btnLoadGames" class="btn btn-primary" type="button" data-i18n="loadBtn">Carregar jogos</button>
+          </div>
+          <div id="recentUsersWrap" class="chips-wrap" style="display:none;"></div>
+          <div style="margin-top:8px;">
+            <button id="btnLoadDemo" class="btn btn-soft btn-block btn-sm" type="button" data-i18n="demoBtn">Carregar 3 jogos de exemplo (Demo)</button>
+          </div>
+        </div>
+
+        <div id="statusMsg" class="alert" role="alert" style="display:none;"></div>
+
+        <div id="archiveBar" class="card" style="display:none;">
+          <div class="row" style="justify-content:space-between;">
+            <span id="monthLabel" style="font-weight:800; font-size:0.9rem;"></span>
+            <button id="btnLoadOlder" class="btn btn-sm" type="button" data-i18n="olderBtn">Mês anterior</button>
+          </div>
+        </div>
+
+        <div id="gamesList" class="game-list" aria-live="polite"></div>
+
+        <div id="emptyHint" class="card" style="text-align:center;">
+          <p style="margin:0 0 4px 0; font-weight:800;" data-i18n="emptyTitle">Pronto para rever os teus jogos</p>
+          <p class="muted" style="margin:0;" data-i18n="emptyBody">Escreve o teu username do Chess.com acima ou carrega os jogos de exemplo para testar já.</p>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           ECRÃ 2: REVER (TABULEIRO + SETAS SEMPRE VISÍVEIS NO ECRÃ)
+           =============================================================== -->
+      <section id="view-review" class="view">
+        <div class="board-stage">
+          <div class="player-strip">
+            <span class="name-wrap"><span id="topPlayerName">Pretas</span> <span id="topPlayerElo" class="muted"></span></span>
+            <span id="turnBadge" class="badge badge-draw">1 / 0</span>
+          </div>
+
+          <div id="chessBoard" class="board-box" role="grid" aria-label="Tabuleiro de xadrez"></div>
+
+          <div class="player-strip">
+            <span class="name-wrap"><span id="bottomPlayerName">Brancas</span> <span id="bottomPlayerElo" class="muted"></span></span>
+            <span id="openingMini" class="muted" style="max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+          </div>
+
+          <div class="board-nav" role="group" aria-label="Controlos de jogadas">
+            <button id="btnStart" class="btn" type="button" aria-label="Início">|◀</button>
+            <button id="btnPrev" class="btn" type="button" aria-label="Jogada anterior">◀</button>
+            <button id="btnNext" class="btn" type="button" aria-label="Próxima jogada">▶</button>
+            <button id="btnEnd" class="btn" type="button" aria-label="Fim">▶|</button>
+            <button id="btnFlip" class="btn" type="button" aria-label="Rodar tabuleiro">⇅ <span data-i18n="flipShort">Rodar</span></button>
+          </div>
+        </div>
+
+        <!-- Lista de jogadas com scroll interno (nunca faz scroll da página) -->
+        <div id="movesBox" class="moves-box" aria-label="Lista de jogadas"></div>
+
+        <!-- Comentário com altura fixa para evitar saltos verticais -->
+        <div id="commentPanel" class="comment-panel" aria-live="polite"></div>
+
+        <!-- Painel direto ChessRank AI Review (Stockfish) -->
+        <div class="card cr-panel">
+          <div class="card-title">
+            <span data-i18n="crPanelTitle">ChessRank AI Review (Stockfish)</span>
+            <span class="badge badge-demo">Stockfish</span>
+          </div>
+
+          <div class="cr-actions-grid">
+            <button id="btnCopyOpenCR" class="btn btn-primary" type="button" data-i18n="copyAndOpen">Copiar PGN e abrir ChessRank</button>
+            <a id="linkOpenCR" class="btn" href="https://chessrank.org/" target="_blank" rel="noopener noreferrer" data-i18n="openLink">Abrir ↗</a>
+          </div>
+
+          <div class="cr-pills">
+            <button id="btnPillPgn" class="btn btn-sm" type="button" data-i18n="pillPgn">Copiar PGN</button>
+            <button id="btnPillUrl" class="btn btn-sm" type="button" data-i18n="pillUrl">Copiar link do jogo</button>
+            <button id="btnPillUser" class="btn btn-sm" type="button" data-i18n="pillUser">Copiar username</button>
+          </div>
+
+          <div id="manualCopyBox" style="display:none; margin-top:8px;">
+            <label class="field-label" for="manualCopyArea" data-i18n="manualCopyLbl">Cópia manual do PGN</label>
+            <textarea id="manualCopyArea" readonly></textarea>
+          </div>
+
+          <ol class="cr-steps">
+            <li data-i18n="step1">Toca em «Copiar PGN e abrir ChessRank».</li>
+            <li data-i18n="step2">Cola o PGN (ou o link do jogo / username) na revisão do ChessRank.</li>
+            <li data-i18n="step3">Usa o Stockfish para ver jogadas Boas, Imprecisões, Erros e Erros Graves.</li>
+          </ol>
+
+          <details class="collapsible" style="margin-top:8px; border-top:1px solid var(--border); padding-top:6px;">
+            <summary>
+              <span data-i18n="customizeUrlTitle">Personalizar link direto de revisão</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div style="margin-top:6px;">
+              <label class="field-label" for="crUrlInline" data-i18n="crUrlLabel">URL do ChessRank Review</label>
+              <input id="crUrlInline" type="url" placeholder="https://chessrank.org/">
+              <p class="muted" style="margin:5px 0 6px 0;" data-i18n="crUrlHelp">Suporta marcadores opcionais: {pgn}, {url}, {username}.</p>
+              <div class="row">
+                <button id="btnSaveUrlInline" class="btn btn-primary btn-sm grow" type="button" data-i18n="saveUrl">Guardar URL</button>
+                <button id="btnResetUrlInline" class="btn btn-sm" type="button" data-i18n="resetUrl">Repor</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           ECRÃ 3: DEFINIÇÕES
+           =============================================================== -->
+      <section id="view-settings" class="view">
+        <div class="card">
+          <h2 class="card-title" data-i18n="appearanceTitle">Aparência e Acessibilidade</h2>
+
+          <div style="margin-bottom:12px;">
+            <div class="field-label" data-i18n="themeLabel">Tema</div>
+            <div class="seg-group" id="themeGroup">
+              <button type="button" class="btn btn-sm" data-theme="light" data-i18n="themeLight">Claro</button>
+              <button type="button" class="btn btn-sm" data-theme="dark" data-i18n="themeDark">Escuro</button>
+              <button type="button" class="btn btn-sm" data-theme="contrast" data-i18n="themeContrast">Contraste</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div class="field-label" data-i18n="textLabel">Tamanho do texto</div>
+            <div class="seg-group" id="textGroup">
+              <button type="button" class="btn btn-sm" data-text="normal" data-i18n="textNormal">Normal</button>
+              <button type="button" class="btn btn-sm" data-text="large" data-i18n="textLarge">Grande</button>
+              <button type="button" class="btn btn-sm" data-text="xlarge" data-i18n="textXLarge">Muito Grande</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong data-i18n="bigBtnTitle">Botões XL</strong>
+              <div class="muted" data-i18n="bigBtnDesc">Área de toque maior para Android</div>
+            </div>
+            <label class="switch">
+              <input id="toggleBigButtons" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong data-i18n="reduceMotionTitle">Reduzir animações</strong>
+              <div class="muted" data-i18n="reduceMotionDesc">Desativa transições visuais</div>
+            </div>
+            <label class="switch">
+              <input id="toggleReduceMotion" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" data-i18n="customizeUrlTitle">Personalizar link direto de revisão</h2>
+          <label class="field-label" for="crUrlSettings" data-i18n="crUrlLabel">URL do ChessRank Review</label>
+          <input id="crUrlSettings" type="url" placeholder="https://chessrank.org/">
+          <p class="muted" style="margin:6px 0 8px 0;" data-i18n="crUrlHelp">Suporta marcadores opcionais: {pgn}, {url}, {username}.</p>
+          <div class="row">
+            <button id="btnSaveUrlSettings" class="btn btn-primary btn-sm grow" type="button" data-i18n="saveUrl">Guardar URL</button>
+            <button id="btnResetUrlSettings" class="btn btn-sm" type="button" data-i18n="resetUrl">Repor</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =====================================================================
+       1. TRADUÇÕES PT-PT / EN
+       ===================================================================== */
+    const I18N = {
+      pt: {
+        tabGames: "Jogos",
+        tabReview: "Rever",
+        tabSettings: "Definições",
+        usernameLabel: "Utilizador do Chess.com",
+        loadBtn: "Carregar jogos",
+        demoBtn: "Carregar 3 jogos de exemplo (Demo)",
+        olderBtn: "Mês anterior",
+        emptyTitle: "Pronto para rever os teus jogos",
+        emptyBody: "Escreve o teu username do Chess.com acima ou carrega os jogos de exemplo para testar já.",
+        flipShort: "Rodar",
+        crPanelTitle: "ChessRank AI Review (Stockfish)",
+        copyAndOpen: "Copiar PGN e abrir ChessRank",
+        openLink: "Abrir ↗",
+        pillPgn: "Copiar PGN",
+        pillUrl: "Copiar link do jogo",
+        pillUser: "Copiar username",
+        manualCopyLbl: "Cópia manual do PGN",
+        step1: "Toca em «Copiar PGN e abrir ChessRank».",
+        step2: "Cola o PGN (ou o link do jogo / username) na revisão do ChessRank.",
+        step3: "Usa o Stockfish para ver jogadas Boas, Imprecisões, Erros e Erros Graves.",
+        customizeUrlTitle: "Personalizar link direto de revisão",
+        crUrlLabel: "URL do ChessRank Review",
+        crUrlHelp: "Suporta marcadores opcionais: {pgn}, {url}, {username}.",
+        saveUrl: "Guardar URL",
+        resetUrl: "Repor",
+        appearanceTitle: "Aparência e Acessibilidade",
+        themeLabel: "Tema",
+        themeLight: "Claro",
+        themeDark: "Escuro",
+        themeContrast: "Contraste",
+        textLabel: "Tamanho do texto",
+        textNormal: "Normal",
+        textLarge: "Grande",
+        textXLarge: "Muito Grande",
+        bigBtnTitle: "Botões XL",
+        bigBtnDesc: "Área de toque maior para Android",
+        reduceMotionTitle: "Reduzir animações",
+        reduceMotionDesc: "Desativa transições visuais",
+        reviewBtn: "Rever",
+        aiReviewBtn: "AI Review",
+        win: "Vitória",
+        loss: "Derrota",
+        draw: "Empate",
+        white: "Brancas",
+        black: "Pretas",
+        noComment: "Usa as setas ◀ ▶ ou as teclas de seta para navegar sem o ecrã saltar.",
+        copiedOpenToast: "PGN copiado! Cola-o na revisão do ChessRank para análise Stockfish.",
+        copiedPgn: "PGN copiado!",
+        copiedUrl: "Link do jogo copiado!",
+        copiedUser: "Username copiado!",
+        invalidUrl: "O URL tem de começar por https:// ou http://",
+        savedUrl: "URL direto do ChessRank guardado.",
+        resetUrlToast: "URL reposto para https://chessrank.org/",
+        demoLoaded: "3 jogos de exemplo carregados (Modo Demo)."
+      },
+      en: {
+        tabGames: "Games",
+        tabReview: "Review",
+        tabSettings: "Settings",
+        usernameLabel: "Chess.com Username",
+        loadBtn: "Load games",
+        demoBtn: "Load 3 sample games (Demo)",
+        olderBtn: "Older month",
+        emptyTitle: "Ready to review your games",
+        emptyBody: "Enter your Chess.com username above or load the sample games to test right away.",
+        flipShort: "Flip",
+        crPanelTitle: "ChessRank AI Review (Stockfish)",
+        copyAndOpen: "Copy PGN & Open ChessRank Review",
+        openLink: "Open ↗",
+        pillPgn: "Copy PGN",
+        pillUrl: "Copy Game Link",
+        pillUser: "Copy Username",
+        manualCopyLbl: "Manual PGN copy",
+        step1: "Tap «Copy PGN & Open ChessRank Review».",
+        step2: "Paste the PGN (or game link / username) into ChessRank's review.",
+        step3: "Use Stockfish to inspect Best, Good, Inaccuracy, Mistake, and Blunder moves.",
+        customizeUrlTitle: "Customize direct review URL",
+        crUrlLabel: "ChessRank Review URL",
+        crUrlHelp: "Optional placeholders supported: {pgn}, {url}, {username}.",
+        saveUrl: "Save URL",
+        resetUrl: "Reset",
+        appearanceTitle: "Appearance & Accessibility",
+        themeLabel: "Theme",
+        themeLight: "Light",
+        themeDark: "Dark",
+        themeContrast: "Contrast",
+        textLabel: "Text size",
+        textNormal: "Normal",
+        textLarge: "Large",
+        textXLarge: "Extra Large",
+        bigBtnTitle: "XL Buttons",
+        bigBtnDesc: "Larger touch targets for Android",
+        reduceMotionTitle: "Reduce animations",
+        reduceMotionDesc: "Disables visual transitions",
+        reviewBtn: "Review",
+        aiReviewBtn: "AI Review",
+        win: "Win",
+        loss: "Loss",
+        draw: "Draw",
+        white: "White",
+        black: "Black",
+        noComment: "Use the ◀ ▶ buttons or arrow keys to step through moves with zero page scrolling.",
+        copiedOpenToast: "PGN copied! Paste it in ChessRank Review for Stockfish analysis.",
+        copiedPgn: "PGN copied!",
+        copiedUrl: "Game link copied!",
+        copiedUser: "Username copied!",
+        invalidUrl: "URL must start with https:// or http://",
+        savedUrl: "Custom ChessRank Review URL saved.",
+        resetUrlToast: "URL reset to https://chessrank.org/",
+        demoLoaded: "3 sample games loaded (Demo Mode)."
+      }
+    };
+
+    /* =====================================================================
+       2. ESTADO E PERSISTÊNCIA
+       ===================================================================== */
+    const STORAGE_SETTINGS = "crf_v2_settings";
+    const STORAGE_USERS = "crf_v2_recent_users";
+    const DEFAULT_CR_URL = "https://chessrank.org/";
+
+    const state = {
+      settings: {
+        lang: "pt",
+        theme: "light",
+        textSize: "normal",
+        bigButtons: false,
+        reduceMotion: false,
+        chessRankUrl: DEFAULT_CR_URL
+      },
+      view: "games",
+      username: "",
+      archives: [],
+      archiveIdx: 0,
+      games: [],
+      isDemo: false,
+      activeGame: null,
+      parsed: null,
+      ply: 0,
+      flipped: false
+    };
+
+    function t(key) {
+      return (I18N[state.settings.lang] && I18N[state.settings.lang][key]) || I18N.pt[key] || key;
+    }
+
+    const DEMO_GAMES = [
+      {
+        url: "",
+        isDemo: true,
+        end_time: Math.floor(Date.now() / 1000) - 3600 * 4,
+        time_class: "rapid",
+        white: { username: "jogador_demo", rating: 1345, result: "win" },
+        black: { username: "adversario_pt", rating: 1312, result: "checkmated" },
+        pgn: `[Event "Demo Game 1"]
+[Date "2026.12.28"]
+[White "jogador_demo"]
+[Black "adversario_pt"]
+[Result "1-0"]
+[ECO "C50"]
+[ECOUrl "https://www.chess.com/openings/Italian-Game"]
+[WhiteElo "1345"]
+[BlackElo "1312"]
+
+1. e4 { Boa abertura central, controlando d5 e f5. } 1... e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O { Segurança do rei primeiro. } 4... Nf6 5. d3 d6 6. Ng5 { Pressão imediata em f7! } 6... O-O 7. Nxf7 Rxf7 8. Bxf7+ Kxf7 9. Be3 Bxe3 10. fxe3 Kg8 11. Nc3 Be6 12. Qd2 Qe7 13. Rf2 Rf8 14. Raf1 Nd7 15. Nd5 { Centraliza o cavalo e simplifica para um final superior. } 15... Bxd5 16. exd5 Rxf2 17. Qxf2 Nd8 18. Qf5 Nf7 19. Qe6 Qxe6 20. dxe6 { Peão passado imparável. } 1-0`
+      },
+      {
+        url: "",
+        isDemo: true,
+        end_time: Math.floor(Date.now() / 1000) - 3600 * 24,
+        time_class: "blitz",
+        white: { username: "mestre_lisboa", rating: 1390, result: "win" },
+        black: { username: "jogador_demo", rating: 1338, result: "resigned" },
+        pgn: `[Event "Demo Game 2"]
+[Date "2026.12.27"]
+[White "mestre_lisboa"]
+[Black "jogador_demo"]
+[Result "1-0"]
+[ECO "B20"]
+[ECOUrl "https://www.chess.com/openings/Sicilian-Defense"]
+[WhiteElo "1390"]
+[BlackElo "1338"]
+
+1. e4 c5 { Defesa Siciliana: luta assimétrica pelo centro. } 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Bg7 6. Be3 Nf6 7. Nc3 O-O 8. Be2 d6 9. O-O Bd7 10. Qd2 Nxd4 11. Bxd4 Bc6 12. f3 Nd7 13. Be3 a5 14. b3 Nc5 15. Rab1 Qb6 16. Rfc1 Rfc8 17. Nd5 { Ameaça a dama e o peão em e7. } 17... Bxd5 18. cxd5 Qd8 19. Bb5 1-0`
+      },
+      {
+        url: "",
+        isDemo: true,
+        end_time: Math.floor(Date.now() / 1000) - 3600 * 50,
+        time_class: "rapid",
+        white: { username: "jogador_demo", rating: 1338, result: "repetition" },
+        black: { username: "porto_xadrez", rating: 1352, result: "repetition" },
+        pgn: `[Event "Demo Game 3"]
+[Date "2026.12.26"]
+[White "jogador_demo"]
+[Black "porto_xadrez"]
+[Result "1/2-1/2"]
+[ECO "D06"]
+[ECOUrl "https://www.chess.com/openings/Queens-Gambit-Declined"]
+[WhiteElo "1338"]
+[BlackElo "1352"]
+
+1. d4 d5 2. c4 e6 { Gambito da Dama Recusado: estrutura sólida. } 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 Nbd7 8. Rc1 c6 9. Bd3 dxc4 10. Bxc4 b5 11. Bd3 a6 12. O-O Bb7 13. Qe2 c5 { Ruptura temática no centro. } 14. Rfd1 Qb6 15. Ne5 Nxe5 16. dxe5 Qc6 17. f3 Nd5 18. Nxd5 Bxh4 19. Nf4 c4 1/2-1/2`
+      }
+    ];
+
+    /* =====================================================================
+       3. MOTOR DE XADREZ E PARSER PGN COM COMENTÁRIOS
+       ===================================================================== */
+    const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+    function createInitialBoard() {
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const back = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+      for (let f = 0; f < 8; f++) {
+        b[0][f] = "w" + back[f];
+        b[1][f] = "wP";
+        b[6][f] = "bP";
+        b[7][f] = "b" + back[f];
+      }
+      return b;
+    }
+
+    function cloneBoard(b) { return b.map((r) => r.slice()); }
+
+    function findKing(board, color) {
+      const target = color + "K";
+      for (let r = 0; r < 8; r++) {
+        for (let f = 0; f < 8; f++) {
+          if (board[r][f] === target) return { r, f };
+        }
+      }
+      return null;
+    }
+
+    function isSquareAttacked(board, r, f, byColor) {
+      const pDir = byColor === "w" ? -1 : 1;
+      const pr = r + pDir;
+      if (pr >= 0 && pr < 8) {
+        if (f - 1 >= 0 && board[pr][f - 1] === byColor + "P") return true;
+        if (f + 1 < 8 && board[pr][f + 1] === byColor + "P") return true;
+      }
+      const kJumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (const [dr, df] of kJumps) {
+        const nr = r + dr, nf = f + df;
+        if (nr >= 0 && nr < 8 && nf >= 0 && nf < 8 && board[nr][nf] === byColor + "N") return true;
+      }
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let df = -1; df <= 1; df++) {
+          if (!dr && !df) continue;
+          const nr = r + dr, nf = f + df;
+          if (nr >= 0 && nr < 8 && nf >= 0 && nf < 8 && board[nr][nf] === byColor + "K") return true;
+        }
+      }
+      const ortho = [[1,0],[-1,0],[0,1],[0,-1]];
+      for (const [dr, df] of ortho) {
+        let nr = r + dr, nf = f + df;
+        while (nr >= 0 && nr < 8 && nf >= 0 && nf < 8) {
+          const p = board[nr][nf];
+          if (p) { if (p === byColor + "R" || p === byColor + "Q") return true; break; }
+          nr += dr; nf += df;
+        }
+      }
+      const diag = [[1,1],[1,-1],[-1,1],[-1,-1]];
+      for (const [dr, df] of diag) {
+        let nr = r + dr, nf = f + df;
+        while (nr >= 0 && nr < 8 && nf >= 0 && nf < 8) {
+          const p = board[nr][nf];
+          if (p) { if (p === byColor + "B" || p === byColor + "Q") return true; break; }
+          nr += dr; nf += df;
+        }
+      }
+      return false;
+    }
+
+    function isInCheck(board, color) {
+      const k = findKing(board, color);
+      return k ? isSquareAttacked(board, k.r, k.f, color === "w" ? "b" : "w") : false;
+    }
+
+    function isPathClear(board, r1, f1, r2, f2) {
+      const dr = Math.sign(r2 - r1), df = Math.sign(f2 - f1);
+      let r = r1 + dr, f = f1 + df;
+      while (r !== r2 || f !== f2) {
+        if (board[r][f] !== null) return false;
+        r += dr; f += df;
+      }
+      return true;
+    }
+
+    function canPieceReach(board, r1, f1, r2, f2, type, color, isCapture, epTarget) {
+      const dr = r2 - r1, df = f2 - f1;
+      const adr = Math.abs(dr), adf = Math.abs(df);
+      if (type === "P") {
+        const dir = color === "w" ? 1 : -1;
+        const start = color === "w" ? 1 : 6;
+        if (isCapture) {
+          if (dr === dir && adf === 1) {
+            if (board[r2][f2] && board[r2][f2][0] !== color) return true;
+            if (epTarget && epTarget.r === r2 && epTarget.f === f2) return true;
+          }
+          return false;
+        }
+        if (df !== 0) return false;
+        if (dr === dir && board[r2][f2] === null) return true;
+        if (r1 === start && dr === 2 * dir && board[r1 + dir][f1] === null && board[r2][f2] === null) return true;
+        return false;
+      }
+      if (type === "N") return (adr === 2 && adf === 1) || (adr === 1 && adf === 2);
+      if (type === "B") return adr === adf && adr > 0 && isPathClear(board, r1, f1, r2, f2);
+      if (type === "R") return ((dr === 0 && adf > 0) || (df === 0 && adr > 0)) && isPathClear(board, r1, f1, r2, f2);
+      if (type === "Q") return (((dr === 0 && adf > 0) || (df === 0 && adr > 0)) || (adr === adf && adr > 0)) && isPathClear(board, r1, f1, r2, f2);
+      if (type === "K") return Math.max(adr, adf) === 1;
+      return false;
+    }
+
+    function applySanMove(board, san, color, epTarget) {
+      const clean = san.replace(/[+#!?]+$/g, "").trim();
+      if (!clean) return null;
+      if (clean === "O-O" || clean === "0-0") {
+        const r = color === "w" ? 0 : 7;
+        const nb = cloneBoard(board);
+        nb[r][4] = null; nb[r][7] = null;
+        nb[r][6] = color + "K"; nb[r][5] = color + "R";
+        return { board: nb, from: { r, f: 4 }, to: { r, f: 6 }, epTarget: null };
+      }
+      if (clean === "O-O-O" || clean === "0-0-0") {
+        const r = color === "w" ? 0 : 7;
+        const nb = cloneBoard(board);
+        nb[r][4] = null; nb[r][0] = null;
+        nb[r][2] = color + "K"; nb[r][3] = color + "R";
+        return { board: nb, from: { r, f: 4 }, to: { r, f: 2 }, epTarget: null };
+      }
+      const m = clean.match(/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h])([1-8])(=([QRBN]))?$/);
+      if (!m) return null;
+      const type = m[1] || "P";
+      const disF = m[2] ? FILES.indexOf(m[2]) : null;
+      const disR = m[3] ? parseInt(m[3], 10) - 1 : null;
+      const isCap = Boolean(m[4]);
+      const toF = FILES.indexOf(m[5]);
+      const toR = parseInt(m[6], 10) - 1;
+      const promo = m[8] || null;
+      const target = board[toR][toF];
+      if (target && target[0] === color) return null;
+
+      for (let r = 0; r < 8; r++) {
+        for (let f = 0; f < 8; f++) {
+          if (board[r][f] !== color + type) continue;
+          if (disF !== null && f !== disF) continue;
+          if (disR !== null && r !== disR) continue;
+          if (!canPieceReach(board, r, f, toR, toF, type, color, isCap, epTarget)) continue;
+          const nb = cloneBoard(board);
+          nb[r][f] = null;
+          if (type === "P" && isCap && !target && epTarget && epTarget.r === toR && epTarget.f === toF) {
+            nb[r][toF] = null;
+          }
+          nb[toR][toF] = color + (promo || type);
+          if (!isInCheck(nb, color)) {
+            const nextEp = (type === "P" && Math.abs(toR - r) === 2) ? { r: (r + toR) / 2, f } : null;
+            return { board: nb, from: { r, f }, to: { r: toR, f: toF }, epTarget: nextEp };
+          }
+        }
+      }
+      return null;
+    }
+
+    function parsePgn(pgnText) {
+      const headers = {};
+      const headerRegex = /^\s*\[([A-Za-z0-9_]+)\s+"([^"]*)"\]\s*$/gm;
+      let match;
+      while ((match = headerRegex.exec(pgnText)) !== null) headers[match[1]] = match[2];
+
+      const body = pgnText.replace(/^\s*\[[^\]]*\]\s*$/gm, " ");
+      const items = [];
+      let i = 0, parenDepth = 0;
+      while (i < body.length) {
+        const ch = body[i];
+        if (ch === "(") { parenDepth++; i++; continue; }
+        if (ch === ")") { if (parenDepth > 0) parenDepth--; i++; continue; }
+        if (parenDepth > 0) { i++; continue; }
+        if (ch === "{") {
+          const end = body.indexOf("}", i + 1);
+          const comment = (end === -1 ? body.slice(i + 1) : body.slice(i + 1, end)).trim();
+          if (comment && !comment.startsWith("[%clk") && items.length > 0) {
+            items[items.length - 1].comment = items[items.length - 1].comment
+              ? items[items.length - 1].comment + " " + comment
+              : comment;
+          }
+          i = end === -1 ? body.length : end + 1;
+          continue;
+        }
+        if (/\s/.test(ch)) { i++; continue; }
+        let start = i;
+        while (i < body.length && !/[\s{}()]/.test(body[i])) i++;
+        const tok = body.slice(start, i);
+        if (!tok || /^\$\d+$/.test(tok) || /^\d+\.(\.\.)?$/.test(tok) || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)) continue;
+        items.push({ san: tok, comment: "" });
+      }
+
+      const positions = [{ board: createInitialBoard(), lastMove: null, san: "", comment: "", checkSq: null }];
+      const moves = [];
+      let board = createInitialBoard(), epTarget = null, color = "w";
+
+      for (const item of items) {
+        const res = applySanMove(board, item.san, color, epTarget);
+        if (!res) break;
+        board = res.board;
+        epTarget = res.epTarget;
+        const nextColor = color === "w" ? "b" : "w";
+        const checkSq = isInCheck(board, nextColor) ? findKing(board, nextColor) : null;
+        moves.push(item.san);
+        positions.push({ board, lastMove: { from: res.from, to: res.to }, san: item.san, comment: item.comment, checkSq });
+        color = nextColor;
+      }
+
+      return { headers, moves, positions };
+    }
+
+    function pieceSvg(code) {
+      const isW = code[0] === "w";
+      const type = code[1];
+      const fill = isW ? "#FFFFFF" : "#1D221F";
+      const stroke = isW ? "#1D221F" : "#FFFFFF";
+      const sw = isW ? "1.8" : "1.2";
+      const paths = {
+        K: `<path d="M22.5 11.63V6M20 8h5" stroke="${isW ? '#1D221F' : '#FFFFFF'}" stroke-width="2" stroke-linecap="round"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
+        Q: `<path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="6" cy="12" r="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="14" cy="9" r="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="22.5" cy="8" r="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="31" cy="9" r="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="39" cy="12" r="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
+        R: `<path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M34 14l-3 3H14l-3-3" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M31 17v12.5H14V17" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
+        B: `<path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="22.5" cy="8" r="2.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
+        N: `<path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><circle cx="15" cy="15.5" r="1.2" fill="${stroke}"/>`,
+        P: `<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+      };
+      return `<svg class="piece" viewBox="0 0 45 45" aria-hidden="true">${paths[type] || ""}</svg>`;
+    }
+
+    /* =====================================================================
+       4. UTILITÁRIOS (TOAST, CLIPBOARD, URL CHESSRANK)
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyText(text) {
+      if (!text) return Promise.resolve(false);
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function buildChessRankUrl(game) {
+      const raw = (state.settings.chessRankUrl || DEFAULT_CR_URL).trim() || DEFAULT_CR_URL;
+      const pgn = encodeURIComponent((game && game.pgn) || "");
+      const url = encodeURIComponent((game && game.url) || "");
+      const user = encodeURIComponent(state.username || (game && game.white ? game.white.username : ""));
+      return raw
+        .replace(/\{pgn\}/g, pgn)
+        .replace(/\{url\}/g, url)
+        .replace(/\{username\}/g, user);
+    }
+
+    async function launchChessRank(game) {
+      const pgn = (game && game.pgn) || "";
+      const targetUrl = buildChessRankUrl(game);
+      document.getElementById("linkOpenCR").href = targetUrl;
+
+      if (pgn) {
+        const ok = await copyText(pgn);
+        const manualBox = document.getElementById("manualCopyBox");
+        if (ok) {
+          manualBox.style.display = "none";
+          showToast(t("copiedOpenToast"));
+        } else {
+          manualBox.style.display = "block";
+          const ta = document.getElementById("manualCopyArea");
+          ta.value = pgn;
+          ta.select();
+          showToast(t("manualCopyLbl"));
+        }
+      }
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    }
+
+    /* =====================================================================
+       5. DEFINIÇÕES, IDIOMA E NAVEGAÇÃO
+       ===================================================================== */
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SETTINGS);
+        if (raw) state.settings = { ...state.settings, ...JSON.parse(raw) };
+      } catch (_) {}
+      applySettings();
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings)); } catch (_) {}
+      applySettings();
+    }
+
+    function applySettings() {
+      const html = document.documentElement;
+      html.lang = state.settings.lang === "en" ? "en" : "pt-PT";
+      html.setAttribute("data-theme", state.settings.theme);
+      html.setAttribute("data-text", state.settings.textSize);
+      html.setAttribute("data-big-buttons", String(Boolean(state.settings.bigButtons)));
+      html.setAttribute("data-reduce-motion", String(Boolean(state.settings.reduceMotion)));
+
+      document.getElementById("btnLang").textContent = state.settings.lang.toUpperCase();
+      document.getElementById("tab-games").textContent = t("tabGames");
+      document.getElementById("tab-review").textContent = t("tabReview");
+      document.getElementById("tab-settings").textContent = t("tabSettings");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+
+      document.querySelectorAll("#themeGroup button").forEach((b) => {
+        b.classList.toggle("btn-primary", b.dataset.theme === state.settings.theme);
+      });
+      document.querySelectorAll("#textGroup button").forEach((b) => {
+        b.classList.toggle("btn-primary", b.dataset.text === state.settings.textSize);
+      });
+      document.getElementById("toggleBigButtons").checked = Boolean(state.settings.bigButtons);
+      document.getElementById("toggleReduceMotion").checked = Boolean(state.settings.reduceMotion);
+      document.getElementById("crUrlInline").value = state.settings.chessRankUrl;
+      document.getElementById("crUrlSettings").value = state.settings.chessRankUrl;
+      document.getElementById("linkOpenCR").href = buildChessRankUrl(state.activeGame);
+    }
+
+    function switchView(name) {
+      state.view = name;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === name);
+      });
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+
+    /* =====================================================================
+       6. CHESS.COM API E LISTA DE JOGOS
+       ===================================================================== */
+    function getRecentUsers() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || "[]"); } catch (_) { return []; }
+    }
+
+    function addRecentUser(u) {
+      const clean = u.trim().toLowerCase();
+      if (!clean) return;
+      const list = [clean, ...getRecentUsers().filter((x) => x !== clean)].slice(0, 5);
+      try { localStorage.setItem(STORAGE_USERS, JSON.stringify(list)); } catch (_) {}
+      renderRecentUsers();
+    }
+
+    function renderRecentUsers() {
+      const wrap = document.getElementById("recentUsersWrap");
+      const list = getRecentUsers();
+      if (!list.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "flex";
+      wrap.innerHTML = "";
+      list.forEach((u) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.username === u && !state.isDemo ? " active" : "");
+        b.textContent = u;
+        b.addEventListener("click", () => {
+          document.getElementById("usernameInput").value = u;
+          fetchUserArchives(u);
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function clearError() {
+      document.getElementById("statusMsg").style.display = "none";
+    }
+
+    async function fetchUserArchives(rawUser) {
+      const user = (rawUser || "").trim().toLowerCase();
+      if (!user) return;
+      clearError();
+      state.isDemo = false;
+      state.username = user;
+      document.getElementById("emptyHint").style.display = "none";
+      document.getElementById("gamesList").innerHTML = `<div class="card muted" style="text-align:center;">A carregar...</div>`;
+      try {
+        const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        const archives = (data.archives || []).slice().reverse();
+        if (!archives.length) throw new Error("empty");
+        addRecentUser(user);
+        state.archives = archives;
+        state.archiveIdx = 0;
+        await fetchArchive(0);
+      } catch (e) {
+        document.getElementById("gamesList").innerHTML = "";
+        document.getElementById("archiveBar").style.display = "none";
+        showError(state.settings.lang === "en"
+          ? `Could not load games for "${user}". Check the username or try Demo Mode.`
+          : `Não foi possível carregar jogos de "${user}". Confirma o username ou usa o Modo Demo.`);
+      }
+    }
+
+    async function fetchArchive(idx) {
+      const url = state.archives[idx];
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        state.games = (data.games || []).slice().sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
+        state.archiveIdx = idx;
+        document.getElementById("archiveBar").style.display = "block";
+        document.getElementById("monthLabel").textContent = url.split("/").slice(-2).join("/");
+        document.getElementById("btnLoadOlder").disabled = idx + 1 >= state.archives.length;
+        renderGamesList();
+      } catch (_) {
+        showError(state.settings.lang === "en" ? "Error loading archive month." : "Erro ao carregar o mês.");
+      }
+    }
+
+    function loadDemoGames() {
+      clearError();
+      state.isDemo = true;
+      state.username = "jogador_demo";
+      state.games = DEMO_GAMES.slice();
+      document.getElementById("emptyHint").style.display = "none";
+      document.getElementById("archiveBar").style.display = "none";
+      renderRecentUsers();
+      renderGamesList();
+      showToast(t("demoLoaded"));
+    }
+
+    function getUserSide(game) {
+      const u = state.username.toLowerCase();
+      if (game.white && game.white.username && game.white.username.toLowerCase() === u) return "white";
+      if (game.black && game.black.username && game.black.username.toLowerCase() === u) return "black";
+      return "white";
+    }
+
+    function getResultCat(raw) {
+      if (raw === "win") return "win";
+      if (["agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient"].includes(raw)) return "draw";
+      return "loss";
+    }
+
+    function renderGamesList() {
+      const list = document.getElementById("gamesList");
+      list.innerHTML = "";
+      state.games.forEach((g) => {
+        const side = getUserSide(g);
+        const opp = side === "white" ? "black" : "white";
+        const cat = getResultCat(g[side].result);
+        const badgeCls = cat === "win" ? "badge-win" : cat === "loss" ? "badge-loss" : "badge-draw";
+        const dateStr = g.end_time ? new Date(g.end_time * 1000).toLocaleDateString(state.settings.lang === "en" ? "en-GB" : "pt-PT") : "—";
+
+        const el = document.createElement("article");
+        el.className = "game-card";
+        el.innerHTML = `
+          <div class="game-top">
+            <h3 class="game-opp">vs ${g[opp].username} <span class="muted">(${g[opp].rating})</span></h3>
+            <span class="badge ${badgeCls}">${t(cat)}</span>
+          </div>
+          <div class="game-meta">
+            <span><span class="color-dot ${side}"></span>${t(side)} (${g[side].rating})</span>
+            <span>${g.time_class || ""}</span>
+            <span>${dateStr}</span>
+            ${g.isDemo ? `<span class="badge badge-demo">DEMO</span>` : ""}
+          </div>
+          <div class="game-actions">
+            <button type="button" class="btn btn-soft btn-rev">${t("reviewBtn")}</button>
+            <button type="button" class="btn btn-primary btn-ai">${t("aiReviewBtn")}</button>
+          </div>
+        `;
+        el.querySelector(".btn-rev").addEventListener("click", () => openGame(g));
+        el.querySelector(".btn-ai").addEventListener("click", () => launchChessRank(g));
+        list.appendChild(el);
+      });
+    }
+
+    /* =====================================================================
+       7. TABULEIRO, MOVES BOX (SEM scrollIntoView) E ATALHOS
+       ===================================================================== */
+    function openGame(game) {
+      state.activeGame = game;
+      state.parsed = parsePgn(game.pgn || "");
+      state.ply = 0;
+      state.flipped = getUserSide(game) === "black";
+
+      const h = state.parsed.headers;
+      const opening = h.ECOUrl ? decodeURIComponent(h.ECOUrl.split("/").pop() || "").replace(/-/g, " ") : (h.Opening || h.ECO || "");
+      document.getElementById("openingMini").textContent = opening;
+      document.getElementById("linkOpenCR").href = buildChessRankUrl(game);
+      document.getElementById("btnPillUrl").disabled = !game.url;
+
+      renderMovesBox();
+      renderBoard();
+      switchView("review");
+    }
+
+    function renderMovesBox() {
+      const box = document.getElementById("movesBox");
+      box.innerHTML = "";
+      if (!state.parsed || !state.parsed.moves.length) return;
+      state.parsed.moves.forEach((san, idx) => {
+        if (idx % 2 === 0) {
+          const num = document.createElement("span");
+          num.className = "move-num";
+          num.textContent = `${idx / 2 + 1}.`;
+          box.appendChild(num);
+        }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "move-chip";
+        b.dataset.ply = String(idx + 1);
+        b.textContent = san;
+        b.addEventListener("click", () => { goToPly(idx + 1); b.blur(); });
+        box.appendChild(b);
+      });
+    }
+
+    function scrollMoveChipInsideBoxOnly(box, chip) {
+      if (!box || !chip) return;
+      const chipTop = chip.offsetTop;
+      const chipBottom = chipTop + chip.offsetHeight;
+      if (chipTop < box.scrollTop) {
+        box.scrollTop = chipTop;
+      } else if (chipBottom > box.scrollTop + box.clientHeight) {
+        box.scrollTop = chipBottom - box.clientHeight;
+      }
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById("chessBoard");
+      const pos = state.parsed ? state.parsed.positions[state.ply] : { board: createInitialBoard(), lastMove: null, comment: "", checkSq: null };
+      const h = state.parsed ? state.parsed.headers : {};
+      const wName = h.White || t("white"), bName = h.Black || t("black");
+      const wElo = h.WhiteElo ? `(${h.WhiteElo})` : "", bElo = h.BlackElo ? `(${h.BlackElo})` : "";
+
+      if (state.flipped) {
+        document.getElementById("topPlayerName").textContent = "○ " + wName;
+        document.getElementById("topPlayerElo").textContent = wElo;
+        document.getElementById("bottomPlayerName").textContent = "● " + bName;
+        document.getElementById("bottomPlayerElo").textContent = bElo;
+      } else {
+        document.getElementById("topPlayerName").textContent = "● " + bName;
+        document.getElementById("topPlayerElo").textContent = bElo;
+        document.getElementById("bottomPlayerName").textContent = "○ " + wName;
+        document.getElementById("bottomPlayerElo").textContent = wElo;
+      }
+
+      boardEl.innerHTML = "";
+      for (let vr = 0; vr < 8; vr++) {
+        for (let vf = 0; vf < 8; vf++) {
+          const r = state.flipped ? vr : 7 - vr;
+          const f = state.flipped ? 7 - vf : vf;
+          const isLight = (r + f) % 2 === 1;
+          const lm = pos.lastMove;
+          const isLast = lm && ((lm.from.r === r && lm.from.f === f) || (lm.to.r === r && lm.to.f === f));
+          const isChk = pos.checkSq && pos.checkSq.r === r && pos.checkSq.f === f;
+
+          const sq = document.createElement("div");
+          sq.className = `sq ${isLight ? "light" : "dark"}${isLast ? " last" : ""}${isChk ? " in-check" : ""}`;
+          if (vf === 0) {
+            const rl = document.createElement("span"); rl.className = "coord coord-rank"; rl.textContent = String(r + 1); sq.appendChild(rl);
+          }
+          if (vr === 7) {
+            const fl = document.createElement("span"); fl.className = "coord coord-file"; fl.textContent = FILES[f]; sq.appendChild(fl);
+          }
+          const p = pos.board[r][f];
+          if (p) sq.insertAdjacentHTML("beforeend", pieceSvg(p));
+          boardEl.appendChild(sq);
+        }
+      }
+
+      const max = state.parsed ? state.parsed.moves.length : 0;
+      document.getElementById("turnBadge").textContent = `${state.ply} / ${max}`;
+      document.getElementById("btnStart").disabled = state.ply <= 0;
+      document.getElementById("btnPrev").disabled = state.ply <= 0;
+      document.getElementById("btnNext").disabled = state.ply >= max;
+      document.getElementById("btnEnd").disabled = state.ply >= max;
+
+      const box = document.getElementById("movesBox");
+      let activeChip = null;
+      box.querySelectorAll(".move-chip").forEach((c) => {
+        const cur = parseInt(c.dataset.ply, 10) === state.ply;
+        c.classList.toggle("current", cur);
+        if (cur) activeChip = c;
+      });
+      if (activeChip) scrollMoveChipInsideBoxOnly(box, activeChip);
+
+      document.getElementById("commentPanel").textContent = pos.comment || t("noComment");
+    }
+
+    function goToPly(ply) {
+      if (!state.parsed) return;
+      state.ply = Math.max(0, Math.min(state.parsed.moves.length, ply));
+      renderBoard();
+    }
+
+    /* GLOBAL CAPTURE-PHASE KEYBOARD INTERCEPTOR (ZERO PAGE SCROLL) */
+    window.addEventListener("keydown", (e) => {
+      if (state.view !== "review") return;
+      const el = document.activeElement;
+      const tag = el ? el.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (el && el.isContentEditable)) return;
+
+      const k = e.key;
+      if (k === "ArrowRight" || k === "ArrowLeft" || k === "ArrowUp" || k === "ArrowDown" || k === "Home" || k === "End" || k === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (k === "ArrowRight") goToPly(state.ply + 1);
+        else if (k === "ArrowLeft") goToPly(state.ply - 1);
+        else if (k === "ArrowUp" || k === "Home") goToPly(0);
+        else if (k === "ArrowDown" || k === "End") goToPly(state.parsed ? state.parsed.moves.length : 0);
+      } else if (k === "f" || k === "F") {
+        e.preventDefault();
+        state.flipped = !state.flipped;
+        renderBoard();
+      }
+    }, { capture: true });
+
+    /* =====================================================================
+       8. EVENTOS E INICIALIZAÇÃO
+       ===================================================================== */
+    function saveCustomUrl(val) {
+      const clean = (val || "").trim();
+      if (!/^https?:\/\//i.test(clean)) {
+        showToast(t("invalidUrl"));
+        return;
+      }
+      state.settings.chessRankUrl = clean;
+      saveSettings();
+      showToast(t("savedUrl"));
+    }
+
+    function resetCustomUrl() {
+      state.settings.chessRankUrl = DEFAULT_CR_URL;
+      saveSettings();
+      showToast(t("resetUrlToast"));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadSettings();
+      renderBoard();
+      renderRecentUsers();
+
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.addEventListener("click", () => switchView(b.dataset.view));
+      });
+
+      document.getElementById("btnLang").addEventListener("click", () => {
+        state.settings.lang = state.settings.lang === "pt" ? "en" : "pt";
+        saveSettings();
+        renderGamesList();
+        renderBoard();
+      });
+
+      document.getElementById("btnLoadGames").addEventListener("click", () => {
+        fetchUserArchives(document.getElementById("usernameInput").value);
+      });
+      document.getElementById("usernameInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") fetchUserArchives(e.target.value);
+      });
+      document.getElementById("btnLoadDemo").addEventListener("click", loadDemoGames);
+      document.getElementById("btnLoadOlder").addEventListener("click", () => fetchArchive(state.archiveIdx + 1));
+
+      ["btnStart", "btnPrev", "btnNext", "btnEnd", "btnFlip"].forEach((id) => {
+        const b = document.getElementById(id);
+        b.addEventListener("click", () => {
+          if (id === "btnStart") goToPly(0);
+          else if (id === "btnPrev") goToPly(state.ply - 1);
+          else if (id === "btnNext") goToPly(state.ply + 1);
+          else if (id === "btnEnd") goToPly(state.parsed ? state.parsed.moves.length : 0);
+          else if (id === "btnFlip") { state.flipped = !state.flipped; renderBoard(); }
+          b.blur();
+        });
+      });
+
+      document.getElementById("btnCopyOpenCR").addEventListener("click", () => launchChessRank(state.activeGame));
+      document.getElementById("btnPillPgn").addEventListener("click", async () => {
+        if (!state.activeGame) return;
+        const ok = await copyText(state.activeGame.pgn || "");
+        showToast(ok ? t("copiedPgn") : t("manualCopyLbl"));
+      });
+      document.getElementById("btnPillUrl").addEventListener("click", async () => {
+        if (!state.activeGame || !state.activeGame.url) return;
+        await copyText(state.activeGame.url);
+        showToast(t("copiedUrl"));
+      });
+      document.getElementById("btnPillUser").addEventListener("click", async () => {
+        const u = state.username || (state.activeGame ? state.activeGame.white.username : "");
+        if (!u) return;
+        await copyText(u);
+        showToast(t("copiedUser"));
+      });
+
+      document.getElementById("btnSaveUrlInline").addEventListener("click", () => saveCustomUrl(document.getElementById("crUrlInline").value));
+      document.getElementById("btnResetUrlInline").addEventListener("click", resetCustomUrl);
+      document.getElementById("btnSaveUrlSettings").addEventListener("click", () => saveCustomUrl(document.getElementById("crUrlSettings").value));
+      document.getElementById("btnResetUrlSettings").addEventListener("click", resetCustomUrl);
+
+      document.querySelectorAll("#themeGroup button").forEach((b) => {
+        b.addEventListener("click", () => { state.settings.theme = b.dataset.theme; saveSettings(); });
+      });
+      document.querySelectorAll("#textGroup button").forEach((b) => {
+        b.addEventListener("click", () => { state.settings.textSize = b.dataset.text; saveSettings(); });
+      });
+      document.getElementById("toggleBigButtons").addEventListener("change", (e) => {
+        state.settings.bigButtons = e.target.checked;
+        saveSettings();
+      });
+      document.getElementById("toggleReduceMotion").addEventListener("change", (e) => {
+        state.settings.reduceMotion = e.target.checked;
+        saveSettings();
+      });
+    });
+  </script>
+</body>
+</html>
